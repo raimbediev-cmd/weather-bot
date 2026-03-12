@@ -1,0 +1,11 @@
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY . .
+RUN chmod +x gradlew 2>/dev/null || true
+RUN ./gradlew shadowJar --no-daemon || gradle shadowJar --no-daemon
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/build/libs/weather-bot.jar .
+RUN mkdir -p data
+CMD ["java", "-jar", "weather-bot.jar"]
